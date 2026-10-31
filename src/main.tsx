@@ -15,6 +15,7 @@ import "./index.css";
 import App from "./App";
 import { SessionProvider } from "./lib/session";
 import type { AppConfig } from "../shared/domain";
+import { browserDemoEnabled, browserDemoConfig } from "./lib/browser-demo";
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: { retry: 1, staleTime: 30000, refetchOnWindowFocus: false },
@@ -22,9 +23,12 @@ const queryClient = new QueryClient({
   },
 });
 function Bootstrap() {
-  const [config, setConfig] = useState<AppConfig | null>(null);
+  const [config, setConfig] = useState<AppConfig | null>(
+    browserDemoEnabled ? browserDemoConfig : null,
+  );
   const [error, setError] = useState(false);
   useEffect(() => {
+    if (browserDemoEnabled) return;
     let cancelled = false;
     const fetchConfig = async () => {
       for (let attempt = 0; attempt < 5; attempt++) {
@@ -53,8 +57,19 @@ function Bootstrap() {
       <main className="boot-screen">
         <h1>Jordy needs its API.</h1>
         <p>
-          Start the application with <code>npm run dev</code> so both the
-          website and API are available.
+          {window.location.hostname === "localhost" ||
+          window.location.hostname === "127.0.0.1" ? (
+            <>
+              Start the application with <code>npm run dev</code> so both the
+              website and API are available.
+            </>
+          ) : (
+            <>
+              The API is unavailable. For the shareable demo, redeploy using{" "}
+              <code>npm run build:demo</code> and publish the <code>dist</code>{" "}
+              folder.
+            </>
+          )}
         </p>
         <button
           className="button primary"

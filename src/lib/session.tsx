@@ -2,6 +2,7 @@ import { createContext, useContext, useCallback } from "react";
 import type { ReactNode } from "react";
 import { useAuth, UserButton } from "@clerk/react";
 import type { AppConfig } from "../../shared/domain";
+import { browserDemoEnabled, browserDemoRequest } from "./browser-demo";
 type RequestOptions = { method?: string; body?: unknown };
 type Session = {
   config: AppConfig;
@@ -81,7 +82,7 @@ export function SessionProvider({
         ready: true,
         signedIn: true,
         identity: "demo",
-        request: requestJSON,
+        request: browserDemoEnabled ? browserDemoRequest : requestJSON,
         userControl: <span className="user-avatar">H</span>,
       }}
     >

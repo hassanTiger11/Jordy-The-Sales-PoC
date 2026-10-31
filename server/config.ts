@@ -2,13 +2,20 @@ import dotenv from "dotenv";
 import { randomBytes } from "node:crypto";
 dotenv.config({ path: [".env.local", ".env"], quiet: true });
 
+const appOrigin = (
+  process.env.APP_URL ||
+  process.env.RENDER_EXTERNAL_URL ||
+  "http://localhost:5173"
+).replace(/\/$/, "");
+
 export const config = {
   port: Number(process.env.PORT || 3001),
   host:
     process.env.HOST ||
     (process.env.NODE_ENV === "production" ? "0.0.0.0" : "127.0.0.1"),
-  origin: (process.env.APP_URL || "http://localhost:5173").replace(/\/$/, ""),
+  origin: appOrigin,
   demo: process.env.DEMO_MODE !== "false",
+  allowPublicDemo: process.env.ALLOW_PUBLIC_DEMO === "true",
   production: process.env.NODE_ENV === "production",
   mongodb: process.env.MONGODB_URI,
   clerkSecret: process.env.CLERK_SECRET_KEY,
@@ -21,13 +28,20 @@ export const config = {
   googleClientId: process.env.GOOGLE_CLIENT_ID,
   googleClientSecret: process.env.GOOGLE_CLIENT_SECRET,
   googleRedirect:
-    process.env.GOOGLE_REDIRECT_URI ||
-    "http://localhost:5173/api/google/callback",
+    process.env.GOOGLE_REDIRECT_URI || `${appOrigin}/api/google/callback`,
 };
 export function validateConfig() {
-  if (config.production && config.demo)
+  if (config.production && config.demo && !config.allowPublicDemo)
     throw new Error(
-      "Production requires DEMO_MODE=false. Demo workspaces are temporary and development-only.",
+      "Set DEMO_MODE=false for live users, or explicitly set ALLOW_PUBLIC_DEMO=true to publish a simulated demo.",
+    );
+  if (
+    config.production &&
+    config.demo &&
+    (!process.env.COOKIE_SECRET || config.cookieSecret.length < 32)
+  )
+    throw new Error(
+      "A public demo requires a stable COOKIE_SECRET of at least 32 characters.",
     );
   if (
     !config.demo &&

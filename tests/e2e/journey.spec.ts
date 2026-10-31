@@ -1,4 +1,21 @@
 import { test, expect } from "@playwright/test";
+import type { Page } from "@playwright/test";
+
+const apiCalls = new WeakMap<Page, string[]>();
+test.beforeEach(async ({ page }, testInfo) => {
+  if (testInfo.config.metadata.staticDemo) {
+    const calls: string[] = [];
+    apiCalls.set(page, calls);
+    await page.route("**/api/**", (route) => {
+      calls.push(route.request().url());
+      return route.abort();
+    });
+  }
+});
+test.afterEach(async ({ page }, testInfo) => {
+  if (testInfo.config.metadata.staticDemo)
+    expect(apiCalls.get(page)).toEqual([]);
+});
 test("the full prospect-to-conversation demo works", async ({ page }) => {
   await page.goto("/");
   await expect(
@@ -111,5 +128,35 @@ test("mobile pages and navigation do not overflow the viewport", async ({
   await page.getByRole("link", { name: "Connections", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "Your tools, working together." }),
+  ).toBeVisible();
+});
+
+test("the static demo survives a reload and can reset its sample data", async ({
+  page,
+}, testInfo) => {
+  test.skip(
+    !testInfo.config.metadata.staticDemo,
+    "Static demo persistence check",
+  );
+  await page.goto("/app/leads");
+  await expect(page.locator(".workspace-name strong")).toHaveText("Humain");
+  await page
+    .getByRole("button", { name: "Save Afaq Digital", exact: true })
+    .click();
+  await expect(
+    page.getByRole("button", { name: "Unsave Afaq Digital", exact: true }),
+  ).toBeVisible();
+  await page.reload();
+  await expect(
+    page.getByRole("button", { name: "Unsave Afaq Digital", exact: true }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Connections", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Reset demo workspace", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Reset demo", exact: true }).click();
+  await page.getByRole("link", { name: "Matching leads", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Save Afaq Digital", exact: true }),
   ).toBeVisible();
 });

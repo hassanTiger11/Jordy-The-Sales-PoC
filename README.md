@@ -15,6 +15,12 @@ Open **http://localhost:5173**. Both the Vite frontend and Express API start wit
 
 No credentials are needed for the demo. Select **Explore the demo** on the introduction page. The sample companies, people, and opportunities are fictional. Emails and calendar events are simulated. Each browser gets a separate signed-cookie workspace, which expires after inactivity or resets when the API restarts. Connections includes a demo reset action.
 
+## Share a free public demo
+
+**For Netlify:** use `npm run build:demo` and publish `dist`. The included `netlify.toml` configures this explicitly. This version runs the sample workflow in the browser without an API server. See [the Netlify deployment guide](docs/DEPLOY-NETLIFY.md) for Git-based deploys and folder uploads.
+
+Use the included `render.yaml` Blueprint to deploy the complete simulated app on Render's Free plan. No provider accounts or API keys are needed. Follow [the Render deployment guide](docs/DEPLOY-RENDER.md) to connect your GitHub repository and obtain a shareable HTTPS URL. This hosted demo requires the explicit `ALLOW_PUBLIC_DEMO=true` setting and a generated cookie secret; normal live-mode requirements remain in place.
+
 ## Included journey
 
 1. **Introduction** explains the product and shows a sample pipeline.
@@ -134,7 +140,7 @@ Live Clerk login, MongoDB connectivity, Apollo/OpenAI calls, and Google consent/
 
 Deploy to a Node host with MongoDB access. `npm run build` creates the Vite bundle; `npm start` starts Express in production mode and serves `dist/` alongside the API. The server listens on `0.0.0.0` in production. Set `PORT` as required by the host, and provide an HTTPS `APP_URL` and `GOOGLE_REDIRECT_URI`.
 
-`VITE_CLERK_PUBLISHABLE_KEY` is public and must be present **at build time**. All other keys are runtime secrets. Add production domains to Clerk and Google configuration. Production mode rejects demo mode and non-HTTPS URLs. A Dockerfile and CI workflow are included.
+`VITE_CLERK_PUBLISHABLE_KEY` is public and must be present **at build time** for live mode. All other keys are runtime secrets. Add production domains to Clerk and Google configuration. Production mode rejects demo mode unless `ALLOW_PUBLIC_DEMO=true` explicitly enables the simulated public demo with a stable cookie secret. Production URLs must use HTTPS. A Dockerfile, Render Blueprint, and CI workflow are included.
 
 Before a public rollout, complete provider verification and real-user acceptance testing, configure backups and monitoring, and establish data retention/deletion and an appropriate operational rate-limit strategy. The process-local rate limiter and caches target a single Node instance; use shared rate limiting before scaling horizontally. Workspace records are intentionally bounded; larger pipelines should move leads, messages, and events into paginated collections.
 

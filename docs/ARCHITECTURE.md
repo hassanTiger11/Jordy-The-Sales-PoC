@@ -36,7 +36,7 @@ A workspace has one immutable owner ID, a version, a validated embedded profile,
 
 Local mutation serialization prevents overlapping updates in one process. Version comparisons in MongoDB prevent lost updates between processes. External provider calls run outside the mutation callback so optimistic retries never duplicate a send or booking. Credentials are unset explicitly on disconnect.
 
-Demo persistence is an isolated signed-cookie memory store with expiry and a bounded number of workspaces. It is never used as a fallback in live mode. Production refuses to serve demo mode.
+Demo persistence is an isolated signed-cookie memory store with expiry and a bounded number of workspaces. It is never used as a fallback in live mode. A hosted simulated demo requires explicit `ALLOW_PUBLIC_DEMO=true`, HTTPS, and a stable cookie secret. Production otherwise refuses demo mode, and live-mode identity/storage requirements remain mandatory.
 
 ## Operational limits
 

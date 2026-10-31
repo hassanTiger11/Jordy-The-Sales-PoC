@@ -18,6 +18,7 @@ import { toast } from "sonner";
 import { PageHeading, Busy, Modal } from "../components/ui";
 import { useWorkspace, useAction } from "../lib/api";
 import { useSession } from "../lib/session";
+import { browserDemoEnabled } from "../lib/browser-demo";
 export function Connections() {
   const { data } = useWorkspace(),
     { config } = useSession(),
@@ -59,7 +60,9 @@ export function Connections() {
       icon: Database,
       configured: config.integrations.database,
       detail: demo
-        ? "This demo uses a temporary workspace. It resets when the API restarts."
+        ? browserDemoEnabled
+          ? "This demo stores sample data in this browser tab. Reset it below to start again."
+          : "This demo uses a temporary workspace. It resets when the API restarts."
         : "Workspace records are scoped to your Clerk user ID.",
     },
     {

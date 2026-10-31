@@ -1,0 +1,24 @@
+# Free, simulated hackathon demo. No live provider credentials are needed.
+services:
+  - type: web
+    name: jordy-hackathon-demo
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: DEMO_MODE
+        value: "true"
+      - key: ALLOW_PUBLIC_DEMO
+        value: "true"
+      - key: COOKIE_SECRET
+        generateValue: true
+      - key: TRUST_PROXY_HOPS
+        value: "1"

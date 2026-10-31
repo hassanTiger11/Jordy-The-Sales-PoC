@@ -5,7 +5,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { config } from "./config.js";
 import { HttpError } from "./errors.js";
 import type { Draft, Lead, Profile, Report, Source } from "../shared/domain.js";
-import { rankLead } from "../shared/domain.js";
+import { makeDemoReport, makeDemoDraft } from "../shared/demo.js";
 
 const reportOutput = z.object({
   summary: z.string(),
@@ -84,57 +84,7 @@ async function generateReport(
   profile: Profile,
   fingerprint: string,
 ): Promise<Report> {
-  if (config.demo)
-    return {
-      summary: `${lead.company} is a fictional ${lead.industry} prospect based in ${lead.location}. This sample brief shows how Jordy connects your offer to a buyer conversation. No live research has been performed.`,
-      fit: rankLead(lead, profile)
-        .breakdown.filter((p) => p.points > 0)
-        .map((p) => `${p.label}: ${p.reason}.`),
-      opportunities: [
-        {
-          title: "Supplier onboarding workflow",
-          detail:
-            "Illustrative discussion area: explore whether manual supplier onboarding creates delays. This is a hypothesis to validate with the buyer.",
-          status: "Illustrative",
-          sourceUrl: null,
-        },
-        {
-          title: "Cloud integration discovery",
-          detail:
-            "Illustrative discussion area: ask how procurement data moves between existing systems. No active tender or budget is verified.",
-          status: "Illustrative",
-          sourceUrl: null,
-        },
-      ],
-      strategy: [
-        {
-          stage: "First message",
-          action: `Introduce ${profile.company} to ${lead.contacts[0]?.name || "the buyer"}. Ask about one relevant procurement workflow without assuming a current project.`,
-        },
-        {
-          stage: "Discovery call",
-          action: `Offer a ${profile.meetingMinutes}-minute call to understand current processes, decision owners, and priorities.`,
-        },
-        {
-          stage: "Solution alignment",
-          action:
-            "Agree on one measurable outcome and demonstrate a small workflow using the buyer’s requirements.",
-        },
-        {
-          stage: "Contracting",
-          action:
-            "Confirm procurement requirements, security review, scope, and commercial terms before proposing a contract.",
-        },
-      ],
-      caveats: [
-        "Fictional demonstration data. Companies, contacts, and opportunities are illustrative.",
-        "Fit scores describe alignment with your filters; they do not predict conversion.",
-      ],
-      sources: [],
-      generatedAt: new Date().toISOString(),
-      provider: "demo",
-      fingerprint,
-    };
+  if (config.demo) return makeDemoReport(lead, profile, fingerprint);
   const ai = client();
   const domain = lead.domain.toLowerCase().replace(/^www\./, "");
   const validDomain = /^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/.test(
@@ -234,14 +184,10 @@ export async function draftOutreach(
   lead: Lead,
   profile: Profile,
 ): Promise<Draft> {
+  if (config.demo) return makeDemoDraft(lead, profile);
   const contact = lead.contacts[0];
   let message: { subject: string; body: string };
-  if (config.demo)
-    message = {
-      subject: `Exploring procurement workflows at ${lead.company}`,
-      body: `Hi ${contact?.name.split(" ")[0] || "there"},\n\nI’m ${profile.name} from ${profile.company}. ${profile.offering}\n\nI’d like to understand your team’s priorities and whether there is a workflow we could help simplify.\n\nWould a ${profile.meetingMinutes}-minute discovery conversation next week be useful?\n\nBest,\n${profile.name}\n${profile.company}`,
-    };
-  else {
+  {
     const result = await client().responses.parse({
       model: config.openaiModel,
       store: false,
