@@ -1,0 +1,12 @@
+node_modules
+dist
+.git
+.env
+.env.*
+.clerk
+.qa
+.playwright-mcp
+test-results
+playwright-report
+Competition_paperwork
+*.log
