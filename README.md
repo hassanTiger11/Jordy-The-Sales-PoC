@@ -1,4 +1,4 @@
-# Jordy · Sales Development Agent
+# Jordy · Sales Development Agent (PoC Link: https://jordythehumainagent.netlify.app/)
 
 A full-stack npm application built from `Project.md`. Jordy takes a sales professional from an ideal customer profile to ranked prospects, a company research brief, reviewed outreach, and an approved meeting invitation.
 
